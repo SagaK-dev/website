@@ -1,0 +1,22 @@
+name: Java library build and tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build and test servlet library
+        run: mvn -B -f java-web-defense-plugin/pom.xml clean verify
+      - name: Build framework-neutral library
+        run: mvn -B -f java-ddos-web-plugin-v2/pom.xml clean verify

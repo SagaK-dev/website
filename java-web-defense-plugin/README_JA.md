@@ -32,11 +32,7 @@ mvn clean test package
 java -Dweb.defense.config=/absolute/path/web-defense.properties -jar your-app.jar
 ```
 
-ログ分析：
-
-```bash
-java -jar java-web-defense-plugin.jar analyze logs/web-defense.jsonl reports/traffic.md
-```
+v1のログ分析CLIソースはこのスナップショットに未収録のため、v1 JARを `java -jar` で実行することはできません。v2には別のログ分析CLIがあります。管理用ステータスエンドポイントも未実装です。
 
 ## 制限
 

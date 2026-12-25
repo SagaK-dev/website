@@ -1,7 +1,5 @@
 package dev.webdefense.core;
 
-import java.net.InetAddress;
-import java.net.UnknownHostException;
 import java.util.Arrays;
 
 public final class CidrBlock {
@@ -11,20 +9,20 @@ public final class CidrBlock {
     public static CidrBlock parse(String text) {
         String[] parts=text.trim().split("/",2);
         try {
-            byte[] address=InetAddress.getByName(parts[0]).getAddress();
+            byte[] address=IpLiteral.bytes(parts[0]);
             int maxBits=address.length*8;
             int prefix=parts.length==2?Integer.parseInt(parts[1]):maxBits;
             if(prefix<0||prefix>maxBits) throw new IllegalArgumentException("Invalid prefix");
             byte[] masked=Arrays.copyOf(address,address.length); applyMask(masked,prefix);
             return new CidrBlock(masked,prefix);
-        } catch(UnknownHostException|NumberFormatException e) { throw new IllegalArgumentException("Invalid IP/CIDR: "+text,e); }
+        } catch(IllegalArgumentException e) { throw new IllegalArgumentException("Invalid IP/CIDR: "+text,e); }
     }
     public boolean contains(String ip) {
         try {
-            byte[] candidate=InetAddress.getByName(ip).getAddress();
+            byte[] candidate=IpLiteral.bytes(ip);
             if(candidate.length!=network.length) return false;
             applyMask(candidate,prefixBits); return Arrays.equals(candidate,network);
-        } catch(UnknownHostException e) { return false; }
+        } catch(IllegalArgumentException e) { return false; }
     }
     private static void applyMask(byte[] bytes,int prefixBits) {
         int full=prefixBits/8, partial=prefixBits%8;
