@@ -10,19 +10,25 @@ public final class ClientIpResolver {
     private ClientIpResolver() {}
 
     public static String resolve(HttpServletRequest request, DefenseEngine engine, String forwardedHeader) {
-        String remote = request.getRemoteAddr();
+        return resolve(request, engine::isTrustedProxy, forwardedHeader);
+    }
+
+    static String resolve(HttpServletRequest request, Predicate<String> trustedProxy, String forwardedHeader) {
+        String remote = IpLiteral.canonical(request.getRemoteAddr());
+        if (remote == null) return "unknown";
+        if (!trustedProxy.test(remote)) return remote;
         Enumeration<String> headers = request.getHeaders(forwardedHeader);
         StringBuilder combined = new StringBuilder();
         if (headers != null) {
             while (headers.hasMoreElements()) {
                 String value = headers.nextElement();
-                if (value == null || combined.length() + value.length() + 1 > 8192)
-                    return resolve(remote, null, engine::isTrustedProxy);
+                if (value == null || value.isBlank() || combined.length() + value.length() + 1 > 8192)
+                    return resolve(remote, null, trustedProxy);
                 if (!combined.isEmpty()) combined.append(',');
                 combined.append(value);
             }
         }
-        return resolve(remote, combined.toString(), engine::isTrustedProxy);
+        return resolve(remote, combined.toString(), trustedProxy);
     }
 
     static String resolve(String rawRemote, String forwarded, Predicate<String> trustedProxy) {
